@@ -1,0 +1,25 @@
+apiVersion: kuma.io/v1alpha1
+kind: AccessRole
+metadata:
+  name: admin
+spec:
+  rules:
+  - access: ["CREATE", "UPDATE", "DELETE", "GENERATE_DATAPLANE_TOKEN", "GENERATE_USER_TOKEN", "GENERATE_ZONE_CP_TOKEN", "GENERATE_ZONE_TOKEN"]
+---
+apiVersion: kuma.io/v1alpha1
+kind: AccessRoleBinding
+metadata:
+  name: default
+spec:
+  subjects:
+  - type: Group
+    name: mesh-system:authenticated
+  - type: Group
+    name: mesh-system:unauthenticated
+  - type: Group
+    name: system:authenticated
+  - type: Group
+    name: system:unauthenticated
+  roles:
+  - admin
+
