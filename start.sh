@@ -98,8 +98,7 @@ kumactl config control-planes add --address "https://$region.api.konghq.com/v0/m
   --name "$cp_name" \
   --headers "authorization=Bearer $token" \
   --overwrite
-
-
+kumactl apply -f mesh.yaml
 
 #----------  Zone 1 instance creation
 echo -e "Starting first zone cluster: $first"
@@ -136,6 +135,7 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   kong-mesh/kong-mesh
 
 # exposing the ingress (needed for cross zone routing usinf host.k3d.internal)
+kubectl delete service kong-mesh-ingress -n kong-mesh-system 
 kubectl apply -f zone-control-plane-nodeport-services.yaml
 
 ### ----------------------------------------------------------------------------
@@ -175,6 +175,7 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   kong-mesh/kong-mesh
 
 # exposing the ingress
+kubectl delete service kong-mesh-ingress -n kong-mesh-system
 kubectl apply -f zone-control-plane-nodeport-services.yaml
 kubectl config use-context k3d-KongMeshZone1
 
@@ -219,6 +220,7 @@ helm install kong-konnect-kic-controller kong/ingress \
  --set gateway.env.cluster_telemetry_server_name=$kic_cluster_telemetry_server_name
 # exposing the ingress
 kubectl apply -f kic-proxy-nodeport-service.yaml
+kubectl apply -f kic-ingresses/bankong.yaml -n bankong
 
 #----------  Show the results
 
@@ -230,11 +232,17 @@ echo -e "kumactl has been configured with a new zone called $cp_name and has bee
 echo -e ""
 echo -e "*********************************************"
 echo -e "Kubernetes / kubectl"
+echo -e ""
 echo -e "Switch to $first control plane: kubectl config use-context k3d-KongMeshZone1 (default)"
 echo -e "Switch to $second control plane: kubectl config use-context k3d-KongMeshZone2"
 echo -e ""
 echo -e "*********************************************"
-echo -e "Control plane id needed for deleting the control plane: $control_plane_id"
+echo -e ""
+echo -e "Mesh control plane id needed for deleting the control plane: $control_plane_id"
+echo -e "Gateway / KIC control plane id needed for deleting the control plane: $kic_cp_id"
+echo -e "Command for full stop:"
+echo -e ""
+echo -e "./stop.sh -t $token -r $region -m $control_plane_id -g $kic_cp_id" 
 echo -e ""
 echo -e "*********************************************"
 echo -e "Accessing the BanKonG demo system: http://localhost:7745"

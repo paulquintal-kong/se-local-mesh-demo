@@ -1,6 +1,6 @@
 #!/bin/bash
-zone1=$1
-zone2=$2
+export zone1=$1
+export zone2=$2
 if [ -z "$zone1" ]; then
   zone1=zone1
 fi

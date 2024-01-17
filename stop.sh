@@ -1,19 +1,28 @@
 #!/bin/bash
-#---------- Get command line parameters
 
-while getopts t:r:c: parameter; do
+#---------- Get command line parameters
+while getopts t:r:m:g: parameter; do
   case $parameter in
     t) token=${OPTARG};;
     r) region=${OPTARG};;
-    c) cp_name=${OPTARG};;
+    m) mesh_cp_id=${OPTARG};;
+    g) kic_cp_id=${OPTARG};;
     *) usage;;
   esac
 done
 
 shift "$((OPTIND - 1))"
 
-if [ -z "$cp_name" ]; then
-  cp_name="demo_mesh_cp" 
+if [ -z "$mesh_cp_id" ]; then
+  echo "Mesh CP id is missing"
+  usage
+  exit 1
+fi
+
+if [ -z "$kic_cp_id" ]; then
+  echo "KIC CP id is missing"
+  usage
+  exit 1
 fi
 
 if [ -z "$token" ]; then
@@ -26,10 +35,19 @@ if [ -z "$region" ]; then
   usage
   exit 1
 fi
+
+echo -e "*** Shutting down k3d ***"
 k3d cluster delete KongMeshZone1
 k3d cluster delete KongMeshZone2
-http DELETE https://$region.api.konghq.com/v0/mesh/control-planes/$control_plane_id \
+
+echo -e "*** Deleting mesh control plane $mesh_cp_id ***"
+http DELETE https://$region.api.konghq.com/v0/mesh/control-planes/$mesh_cp_id \
   Authorization:"Bearer $token" \
   Content-Type:application/json \
   accept:application/json
 
+echo -e "*** Deleting KIC control plane $kic_cp_id ***"
+http DELETE https://$region.api.konghq.com/v2/control-planes/$kic_cp_id \
+  Authorization:"Bearer $token" \
+  Content-Type:application/json \
+  accept:application/json
