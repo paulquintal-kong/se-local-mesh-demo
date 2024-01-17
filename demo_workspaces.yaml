@@ -32,3 +32,11 @@ kind: Namespace
 metadata:
   name: kong-mesh-system
 ---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kong-ingress-controller
+  labels:
+    kuma.io/sidecar-injection: enabled
+  annotations:
+    kuma.io/gateway: enabled

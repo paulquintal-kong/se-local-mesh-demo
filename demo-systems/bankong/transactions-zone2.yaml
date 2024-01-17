@@ -33,7 +33,7 @@ spec:
           image: svenwal/bankong-backend-transactions
           env:
             - name: BACKEND_REGION
-              value: Zone2
+              value: $zone2
             - name: BACKEND_DATACENTER
               value: k3d
             - name: BACKEND_ARCHITECTURE
