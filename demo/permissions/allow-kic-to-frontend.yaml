@@ -1,0 +1,15 @@
+apiVersion: kuma.io/v1alpha1
+kind: MeshTrafficPermission
+metadata:
+  namespace: bankong
+  name: kic-to-bankong-frontend
+spec:
+  targetRef: # 1
+    kind: MeshService
+    name: frontend_bankong_svc_8080
+  from:
+    - targetRef:
+        kind: MeshService
+        name: kic-ingress_kong-ingress-controller_svc_8000
+      default:
+        action: Allow
