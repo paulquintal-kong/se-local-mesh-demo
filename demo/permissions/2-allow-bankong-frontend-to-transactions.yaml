@@ -1,0 +1,13 @@
+type: MeshTrafficPermission
+name: bankong-frontend-to-transactions
+mesh: default
+spec:
+  targetRef:
+    kind: MeshService
+    name: backend-transactions_bankong_svc_3000
+  from:
+    - targetRef:
+        kind: MeshService
+        name: frontend_bankong_svc_8080
+      default:
+        action: Allow

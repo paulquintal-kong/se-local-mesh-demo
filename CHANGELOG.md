@@ -2,6 +2,7 @@
 
 ## 2024-01-24
 
+* Added traffic permissions YAML files for BanKonG demo
 * Added changelog
 * Removed some unused files and folders
 
