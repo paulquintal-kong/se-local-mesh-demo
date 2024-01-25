@@ -1,0 +1,14 @@
+type: MeshTrafficPermission
+name: kic-to-mesh-observability
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      k8s.kuma.io/namespace: mesh-observability
+  from:
+    - targetRef:
+        kind: MeshService
+        name: kic-ingress_kong-ingress-controller_svc_8000
+      default:
+        action: Allow

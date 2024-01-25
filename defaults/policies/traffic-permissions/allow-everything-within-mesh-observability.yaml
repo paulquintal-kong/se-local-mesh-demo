@@ -1,0 +1,15 @@
+type: MeshTrafficPermission
+name: everything-within-mesh-observability
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      k8s.kuma.io/namespace: mesh-observability
+  from:
+    - targetRef:
+        kind: MeshSubset
+        tags:
+          k8s.kuma.io/namespace: mesh-observability
+      default:
+        action: Allow

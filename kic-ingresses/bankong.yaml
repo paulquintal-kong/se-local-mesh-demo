@@ -2,6 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: bankong-frontend
+  namespace: bankong
   annotations:
     konghq.com/strip-path: 'true'
 spec:

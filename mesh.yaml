@@ -12,3 +12,8 @@ mtls:
        caCert:
          RSAbits: 2048
          expiration: 10y
+metrics:
+  enabledBackend: prometheus-1
+  backends:
+  - name: prometheus-1
+    type: prometheus
