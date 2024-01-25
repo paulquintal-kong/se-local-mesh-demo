@@ -8,6 +8,7 @@
   * Jaeger
   * Loki
 * Added demo policies for traffic permissions
+* Added scaling scripts for load balancing / failover demo
 
 ## 2024-01-24
 
