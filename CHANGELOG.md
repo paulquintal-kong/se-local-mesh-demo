@@ -6,6 +6,7 @@
   * Grafana
   * Prometheus
   * Jaeger
+  * Loki
 * Added demo policies for traffic permissions
 
 ## 2024-01-24
