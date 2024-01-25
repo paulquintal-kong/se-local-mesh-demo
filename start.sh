@@ -98,7 +98,7 @@ kumactl config control-planes add --address "https://$region.api.konghq.com/v0/m
   --name "$cp_name" \
   --headers "authorization=Bearer $token" \
   --overwrite
-kumactl apply -f mesh.yaml
+kumactl apply -f defaults/policies/mesh.yaml
 
 #----------  Zone 1 instance creation
 echo -e "Starting first zone cluster: $first"
@@ -222,6 +222,10 @@ helm install kong-konnect-kic-controller kong/ingress \
 kubectl apply -f kic-proxy-nodeport-service.yaml
 kubectl apply -f kic-ingresses/bankong.yaml -n bankong
 
+#----------  Applying all default policies
+for policy in $(find defaults/policies | grep .yaml); do
+  kumactl apply -f $policy
+done
 #----------  Show the results
 
 echo -e ""
