@@ -4,16 +4,17 @@ metadata:
   name: bankong-frontend
   namespace: bankong
   annotations:
-    konghq.com/strip-path: 'true'
+    konghq.com/strip-path: "true"
 spec:
   ingressClassName: kong
   rules:
-  - http:
-      paths:
-      - path: /
-        pathType: ImplementationSpecific
-        backend:
-          service:
-            name: frontend
-            port:
-              number: 8080
+    - host: "bankong.konnect.zone"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 8080

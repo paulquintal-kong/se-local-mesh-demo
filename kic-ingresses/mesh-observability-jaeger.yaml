@@ -4,17 +4,17 @@ metadata:
   name: jaeger
   namespace: mesh-observability
   annotations:
-    konghq.com/strip-path: 'true'
+    konghq.com/strip-path: "true"
 spec:
   ingressClassName: kong
   rules:
-  - host: "jaeger"
-    http:
-      paths:
-      - path: /
-        pathType: ImplementationSpecific
-        backend:
-          service:
-            name: jaeger-query
-            port:
-              number: 80
+    - host: "jaeger.konnect.zone"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: jaeger-query
+                port:
+                  number: 80

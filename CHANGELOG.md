@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2024-02-09
+
+* Removed need for hosts-file entries by levaraging the new domain `konnect.zone`
+* Added start script option to auto-install observability
+* Startup text outputs are now sent to startup-log file
+
 ## 2024-01-25
 
 * Added observability

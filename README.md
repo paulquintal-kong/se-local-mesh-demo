@@ -13,7 +13,6 @@ This system spins up two K8s clusters (k3d) and creates a multi-zone mesh betwee
 * kumactl (the one for Kong Mesh, not the one for Kuma!) - latest release
 * An own Konnect organization with availability for creating a mesh and a gateway control plane (e. g. think about the default number of CP limit)
  * admin token for the organization
-* Some /etc/hosts entries - see at the end of this README
 
 # Start
 
@@ -52,12 +51,3 @@ Treat this system as beta - everything is working reliable on Sven's machine, bu
 * Add ability to add more data to the transaction page (right now flag and similar are hardcoded))
 * Add other options for demo system (counter, shop, bookstore)
 * Add more pre-defined gateway plugins
-
-# /etc/hosts entries
-
-In order to have the ability to access the demo systems and the observabiltiy systems you need to add the following entries to your /etc/hosts file:
-
-```
-# local mesh demo
-127.0.0.1 bankong counter books blog shop grafana jaeger
-```

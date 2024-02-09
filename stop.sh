@@ -41,13 +41,13 @@ k3d cluster delete KongMeshZone1
 k3d cluster delete KongMeshZone2
 
 echo -e "*** Deleting mesh control plane $mesh_cp_id ***"
-http DELETE https://$region.api.konghq.com/v0/mesh/control-planes/$mesh_cp_id \
+http --quiet DELETE https://$region.api.konghq.com/v0/mesh/control-planes/$mesh_cp_id \
   Authorization:"Bearer $token" \
   Content-Type:application/json \
   accept:application/json
 
 echo -e "*** Deleting KIC control plane $kic_cp_id ***"
-http DELETE https://$region.api.konghq.com/v2/control-planes/$kic_cp_id \
+http --quiet DELETE https://$region.api.konghq.com/v2/control-planes/$kic_cp_id \
   Authorization:"Bearer $token" \
   Content-Type:application/json \
   accept:application/json

@@ -15,14 +15,15 @@ fi
 usage() {
   cat << EOF >&2
 
-USAGE: 
-  $PROGNAME -t token -r region [-c mesh_cp_name] [-f name of zone 1] [-s name of zone 2]" 
+USAGE:
+  $PROGNAME -t token -r region [-c mesh_cp_name] [-f name of zone 1] [-s name of zone 2] [-o install observability true/false]"
   Defaults:
-    -c demo_mesh_cp 
+    -c demo_mesh_cp
     -f zone1
     -s zone2
+    -o false
 
-Example: $PROGNAME -t kpat_xxxxx -r us -c customerNameMesh -f gcp-us-east-1 -s eks-europe-central-1
+Example: $PROGNAME -t kpat_xxxxx -r us -c customerNameMesh -f gcp-us-east-1 -s eks-europe-central-1 -o true
 
 EOF
   exit 1
@@ -30,13 +31,14 @@ EOF
 
 #---------- Get command line parameters
 
-while getopts t:r:c:f:s: parameter; do
+while getopts t:r:c:f:s:o: parameter; do
   case $parameter in
     t) token=${OPTARG};;
     r) region=${OPTARG};;
     c) cp_name=${OPTARG};;
     f) first=${OPTARG};;
     s) second=${OPTARG};;
+    o) observability=${OPTARG};;
     *) usage;;
   esac
 done
@@ -44,7 +46,7 @@ done
 shift "$((OPTIND - 1))"
 
 if [ -z "$cp_name" ]; then
-  cp_name="demo_mesh_cp" 
+  cp_name="demo_mesh_cp"
 fi
 if [ -z "$first" ]; then
   first=zone1
@@ -52,6 +54,8 @@ fi
 if [ -z "$second" ]; then
   second=zone2
 fi
+
+echo "" > startup.log
 
 if [ -z "$token" ]; then
   echo "Token is missing"
@@ -64,20 +68,21 @@ if [ -z "$region" ]; then
   exit 1
 fi
 echo -e "Creating control plane $cp_name with zones $first and $second"
-echo -e ""
+echo -e "Logs are stored in startup.log"
 
+echo -e ""
 #----------  fixes issues with AMD images being used on ARM machines -  echo "Node selector settings: $node_selector_full_string"
 
 node_selector='[]'
 
 if [[ $(uname -m) == 'arm64' ]]; then
-  echo "Using ARM64 images"
+  echo "Using ARM64 images" >> startup.log
   node_selector='kubernetes.io/arch=arm64'
 else
-  echo "Using AMD64 images"
+  echo "Using AMD64 images" >> startup.log
   node_selector='kubernetes.io/arch=amd64'
 fi
-node_selector_full_string="--cni-node-selector $node_selector --control-plane-node-selector $node_selector --egress-node-selector $node_selector --hooks-node-selector $node_selector --ingress-node-selector $node_selector" 
+node_selector_full_string="--cni-node-selector $node_selector --control-plane-node-selector $node_selector --egress-node-selector $node_selector --hooks-node-selector $node_selector --ingress-node-selector $node_selector"
 
 #----------    Global control plane in Konnect
 echo -e "Setting up global control plane in Konnect"
@@ -114,9 +119,8 @@ if [ -z "$control_plane_token_zone_1" ]; then
   exit 1
 fi
 
-k3d cluster create KongMeshZone1 -i rancher/k3s:v1.27.4-k3s1 --k3s-arg '--disable=traefik@server:0' -p '7681:31681@agent:0' -p '7699:31200@agent:0' -p '7745:31800@agent:0' --agents 1
-
-kubectl apply -f demo_workspaces.yaml 
+k3d cluster create KongMeshZone1 -i rancher/k3s:v1.27.4-k3s1 --k3s-arg '--disable=traefik@server:0' -p '7681:31681@agent:0' -p '7699:31200@agent:0' -p '7745:31800@agent:0' --agents 1  >> startup.log
+kubectl apply -f demo_workspaces.yaml >> startup.log
 echo "
   apiVersion: v1
   kind: Secret
@@ -126,22 +130,22 @@ echo "
   type: Opaque
   data:
     token: $control_plane_token_zone_1
-" | kubectl apply -f -
+" | kubectl apply -f - >> startup.log
 
 helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   --create-namespace \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$first,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=7699 \
-  kong-mesh/kong-mesh
+  kong-mesh/kong-mesh  >> startup.log
 
 # exposing the ingress (needed for cross zone routing usinf host.k3d.internal)
-kubectl delete service kong-mesh-ingress -n kong-mesh-system 
-kubectl apply -f zone-control-plane-nodeport-services.yaml
+kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
+kubectl apply -f zone-control-plane-nodeport-services.yaml >> startup.log
 
 ### ----------------------------------------------------------------------------
 
 
-#----------  Zone 2 instance 
+#----------  Zone 2 instance
 echo -e "Starting second zone cluster: $second"
 control_plane_token_zone_2=$( http POST https://$region.api.konghq.com/v0/mesh/control-planes/"$control_plane_id"/api/provision-zone \
   Authorization:"Bearer $token" \
@@ -153,9 +157,9 @@ if [ -z "$control_plane_token_zone_2" ]; then
   echo "Control plane token creation failed"
   exit 1
 fi
-k3d cluster create KongMeshZone2 -i rancher/k3s:v1.27.4-k3s1 --k3s-arg '--disable=traefik@server:0' -p '9681:31681@agent:0' -p '9699:31200@agent:0' --agents 1
+k3d cluster create KongMeshZone2 -i rancher/k3s:v1.27.4-k3s1 --k3s-arg '--disable=traefik@server:0' -p '9681:31681@agent:0' -p '9699:31200@agent:0' --agents 1  >> startup.log
 
-kubectl apply -f demo_workspaces.yaml 
+kubectl apply -f demo_workspaces.yaml >> startup.log
 
 echo "
   apiVersion: v1
@@ -166,22 +170,22 @@ echo "
   type: Opaque
   data:
     token: $control_plane_token_zone_2
-" | kubectl apply -f -
+" | kubectl apply -f - >> startup.log
 
 helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   --create-namespace \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$second,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=9699 \
-  kong-mesh/kong-mesh
+  kong-mesh/kong-mesh >> startup.log
 
 # exposing the ingress
-kubectl delete service kong-mesh-ingress -n kong-mesh-system
-kubectl apply -f zone-control-plane-nodeport-services.yaml
-kubectl config use-context k3d-KongMeshZone1
+kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
+kubectl apply -f zone-control-plane-nodeport-services.yaml >> startup.log
+kubectl config use-context k3d-KongMeshZone1 >> startup.log
 
 #----------  Deploying the demo system
 echo -e "Deploying the demo system"
-./install_demo.sh $first $second
+./install_demo.sh $first $second >> startup.log
 
 #----------  Adding Kong Gateway as ingress
 echo -e "Adding Kong Gateway as ingress"
@@ -195,13 +199,13 @@ certificates_folder="$HOME/.demo-env/certificates/konnect/local-mesh-demo/$kic_c
 mkdir -p $certificates_folder
 
 if [[ -f $certificates_folder/tls.crt && -f $certificates_folder/tls.key ]]; then
-  echo -e "Certificates already existing for this runtime group - will use them"
+  echo -e "Certificates already existing for this runtime group - will use them" >> startup.log
 else
-  echo -e "Generating certificates"
-  openssl req -new -x509 -nodes -newkey rsa:2048 -subj "/CN=konnect-local-mesh-demo/C=US" -keyout $certificates_folder/tls.key -out $certificates_folder/tls.crt -days 10000
+  echo -e "Generating certificates" >> startup.log
+  openssl req -new -x509 -nodes -newkey rsa:2048 -subj "/CN=konnect-local-mesh-demo/C=US" -keyout $certificates_folder/tls.key -out $certificates_folder/tls.crt -days 10000 >> startup.log 2>&1
 fi
 
-echo "Registering certificate with Konnect"
+echo -e "Registering certificate with Konnect" >> startup.log
 cluster_crt_no_newlines=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' $certificates_folder/tls.crt)
 echo "{ \"cert\": \"$cluster_crt_no_newlines\" }" | http --quiet POST https://$region.api.konghq.com/v2/runtime-groups/$kic_cp_id/dp-client-certificates \
   "Authorization: Bearer $token" \
@@ -210,21 +214,21 @@ echo "{ \"cert\": \"$cluster_crt_no_newlines\" }" | http --quiet POST https://$r
 echo -e "\n*** Creating secret for hybrid certificates"
 kubectl create secret tls konnect-client-tls -n kong-ingress-controller \
  --cert=$certificates_folder/tls.crt \
- --key=$certificates_folder/tls.key
+ --key=$certificates_folder/tls.key >> startup.log
 helm install kong-konnect-kic-controller kong/ingress \
  -f ./helm-kic-values.yaml \
  -n kong-ingress-controller \
  --set controller.ingressController.konnect.runtimeGroupID=$kic_cp_id \
  --set controller.ingressController.konnect.apiHostname=$region.kic.api.konghq.com \
  --set gateway.env.cluster_telemetry_endpoint=$kic_cluster_telemetry_endpoint \
- --set gateway.env.cluster_telemetry_server_name=$kic_cluster_telemetry_server_name
+ --set gateway.env.cluster_telemetry_server_name=$kic_cluster_telemetry_server_name >> startup.log
 # exposing the ingress
-kubectl apply -f kic-proxy-nodeport-service.yaml
-kubectl apply -f kic-ingresses/bankong.yaml -n bankong
+kubectl apply -f kic-proxy-nodeport-service.yaml >> startup.log
+kubectl apply -f kic-ingresses/bankong.yaml -n bankong >> startup.log
 
 #----------  Applying all default policies
 for policy in $(find defaults/policies | grep .yaml); do
-  kumactl apply -f $policy
+  kumactl apply -f $policy >> startup.log
 done
 #----------  Show the results
 
@@ -232,24 +236,29 @@ echo -e ""
 echo -e "*********************************************"
 echo -e "Kong Mesh settings"
 echo -e ""
-echo -e "kumactl has been configured with a new zone called $cp_name and has been switched to use it"
+echo -e "kumactl has been configured with CP $cp_name"
 echo -e ""
 echo -e "*********************************************"
 echo -e "Kubernetes / kubectl"
 echo -e ""
-echo -e "Switch to $first control plane: kubectl config use-context k3d-KongMeshZone1 (default)"
-echo -e "Switch to $second control plane: kubectl config use-context k3d-KongMeshZone2"
+echo -e "Switch to $first K8s zone:  kubectl config use-context k3d-KongMeshZone1 (default)"
+echo -e "Switch to $second K8s zone: kubectl config use-context k3d-KongMeshZone2"
 echo -e ""
 echo -e "*********************************************"
 echo -e ""
-echo -e "Mesh control plane id needed for deleting the control plane: $control_plane_id"
-echo -e "Gateway / KIC control plane id needed for deleting the control plane: $kic_cp_id"
+echo -e "Mesh control plane id: $control_plane_id"
+echo -e "Gateway / KIC control plane id: $kic_cp_id"
 echo -e "Command for full stop:"
 echo -e ""
-echo -e "./stop.sh -t $token -r $region -m $control_plane_id -g $kic_cp_id" 
+echo -e "./stop.sh -t $token -r $region -m $control_plane_id -g $kic_cp_id"
 echo -e ""
 echo -e "*********************************************"
-echo -e "Accessing the BanKonG demo system: http://localhost:7745"
+echo -e "Accessing the systems:"
+echo -e "BanKonG:  http://bankong.konnect.zone:7745"
+if [[ "$observability" == "true" ]]; then
+  ./setup-components/observability/start.sh
+fi
 echo -e ""
+echo -e "Startup will take some time, you can follow the progress using \"kubectl get deployment frontend -n bankong\""
 echo -e "*********************************************"
 echo -e ""
