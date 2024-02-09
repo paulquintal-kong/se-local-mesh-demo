@@ -20,6 +20,8 @@ This system spins up two K8s clusters (k3d) and creates a multi-zone mesh betwee
 ./start.sh -c nameOfMeshCP -f nameOfZone1 -s nameOfZone2 -t kpat_YOUR_ADMIN_TOKEN -r eu/us/au -o true
 ```
 
+All logs from startup can be found in `startup.log`
+
 After everything is running you will have two K8s clusters running in Docker, one in each zone. You can switch between them using
 
 * kubectl config use-context k3d-KongMeshZone1
@@ -27,9 +29,17 @@ After everything is running you will have two K8s clusters running in Docker, on
 
 Next to the multi-zone mesh on Zone1 a Kong Gateway is also created (as KIC in Konnect with the CP name nameOfMeshCP-mesh-kic).
 
-# Demo system
+# Demo systems
 
-Find at http://localhost:7745/ a BanKonG demo application running, the transaction page already load-balances between the two zones.
+* BanKonG: Find at http://bankong.konnect.zone:7745/ a BanKonG demo application running, the transaction page already load-balances between the two zones.
+* ... more to come
+
+# Observability
+
+If you have chosen to also install observability (with the -o true option) you will also have a Grafana, Prometheus, Jaeger and Loki running. You can access them at
+
+* Grafana:  http://grafana.konnect.zone:7745 (admin/admin)
+* Jaeger:   http://jaeger.konnect.zone:7745
 
 # Stopping
 
