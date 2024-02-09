@@ -17,7 +17,7 @@ This system spins up two K8s clusters (k3d) and creates a multi-zone mesh betwee
 # Start
 
 ```
-./start.sh -c nameOfMeshCP -f nameOfZone1 -s nameOfZone2 -t kpat_YOUR_ADMIN_TOKEN -r eu/us/au
+./start.sh -c nameOfMeshCP -f nameOfZone1 -s nameOfZone2 -t kpat_YOUR_ADMIN_TOKEN -r eu/us/au -o true
 ```
 
 After everything is running you will have two K8s clusters running in Docker, one in each zone. You can switch between them using
