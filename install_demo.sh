@@ -10,11 +10,10 @@ fi
 
 echo "Installing BanKonG on first zone: $zone1"
 kubectl config use-context k3d-KongMeshZone1
-kubectl apply -f demo-systems/bankong/frontend.yaml -f demo-systems/bankong/orders.yaml -n bankong
-envsubst < demo-systems/bankong/transactions-zone1.yaml | kubectl apply -n bankong -f -
+helm install zone-1 demo-systems/bankong/bankong-helm-chart -f demo-systems/bankong/values-zone1.yaml -n bankong --set transactions.configuration.region="$zone1"
 
 echo "Installing BanKonG on second zone: $zone2"
 kubectl config use-context k3d-KongMeshZone2
-envsubst < demo-systems/bankong/transactions-zone2.yaml | kubectl apply -n bankong -f -
+helm install zone-2 demo-systems/bankong/bankong-helm-chart -f demo-systems/bankong/values-zone2.yaml -n bankong --set frontend.enabled=false --set orders.enabled=false --set transactions.configuration.region="$zone2"
 
 kubectl config use-context k3d-KongMeshZone1

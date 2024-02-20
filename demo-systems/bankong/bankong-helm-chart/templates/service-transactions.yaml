@@ -1,0 +1,14 @@
+{{- if .Values.transactions.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: transactions
+spec:
+  selector:
+    app: transactions
+  type: {{ .Values.transactions.service.type }}
+  ports:
+    - protocol: {{ .Values.transactions.service.protocol | default "TCP" }}
+      port: {{ .Values.transactions.service.port }}
+      targetPort: {{ .Values.transactions.service.targetPort }}
+{{- end }}

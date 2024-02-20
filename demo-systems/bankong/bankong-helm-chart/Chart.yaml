@@ -1,0 +1,9 @@
+apiVersion: v2
+name: bankong
+description: BanKonG multi-zone demo system
+maintainers:
+- email: sven@svenwal.de
+  name: Sven Walther
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

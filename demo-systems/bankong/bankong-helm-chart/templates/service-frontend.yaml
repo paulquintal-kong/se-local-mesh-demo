@@ -1,0 +1,16 @@
+{{- if .Values.frontend.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  annotations:
+    {{ .Values.frontend.service.port }}.service.kuma.io/protocol: http
+spec:
+  selector:
+    app: frontend
+  type: {{ .Values.frontend.service.type }}
+  ports:
+    - protocol: {{ .Values.frontend.service.protocol | default "TCP" }}
+      port: {{ .Values.frontend.service.port }}
+      targetPort: {{ .Values.frontend.service.targetPort }}
+{{- end }}

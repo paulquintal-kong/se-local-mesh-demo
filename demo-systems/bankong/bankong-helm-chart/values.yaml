@@ -1,0 +1,44 @@
+frontend:
+  enabled: true
+  image:
+    repository: svenwal/bankong-frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  env:
+    BANKONG_TRANSACTIONS_BACKEND_URL: "http://transactions:3000"
+    BANKONG_ORDERS_BACKEND_URL: "http://orders:3000"
+  service:
+    name: frontend-service
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+
+transactions:
+  enabled: true
+  image:
+    repository: svenwal/bankong-backend-transactions
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  configuration:
+    region: "zone1"
+    datacenter: "localhost"
+    architecture: "Kubernetes"
+    flag: "🇪🇺"
+    logo_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/320px-Google_Cloud_logo.svg.png"
+  service:
+    name: transactions
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+
+orders:
+  enabled: true
+  image:
+    repository: svenwal/bankong-backend-orders
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  service:
+    name: orders
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000

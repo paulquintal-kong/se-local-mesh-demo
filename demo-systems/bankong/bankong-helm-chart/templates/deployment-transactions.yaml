@@ -1,0 +1,41 @@
+{{- if .Values.transactions.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-transactions
+  labels:
+    app: transactions
+spec:
+  replicas: {{ .Values.transactions.replicaCount }}
+  selector:
+    matchLabels:
+      app: transactions
+  template:
+    metadata:
+      labels:
+        app: transactions
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.transactions.image.repository }}:{{ .Values.transactions.image.tag }}"
+          imagePullPolicy: {{ .Values.transactions.image.pullPolicy }}
+          env:
+            {{- range $key, $val := .Values.transactions.env }}
+              - name: {{ $key }}
+                value: {{ $val | quote }}
+            {{- end }}
+              - name: BACKEND_REGION
+                value: "{{ .Values.transactions.configuration.region }}"
+              - name: BACKEND_DATACENTER
+                value: "{{ .Values.transactions.configuration.datacenter }}"
+              - name: BACKEND_ARCHITECTURE
+                value: "{{ .Values.transactions.configuration.architecture }}"
+              - name: BACKEND_FLAG
+                value: "{{ .Values.transactions.configuration.flag }}"
+              - name: BACKEND_LOGO_URL
+                value: "{{ .Values.transactions.configuration.logo_url }}"
+          ports:
+            - name: transactions
+              containerPort: 3000
+              protocol: TCP
+{{- end }}

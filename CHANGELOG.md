@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2024-02-20
+
+* BanKonG installation now Helm based for more flexibility
+
 ## 2024-02-09
 
 * Removed need for hosts-file entries by levaraging the new domain `konnect.zone`

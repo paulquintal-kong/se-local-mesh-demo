@@ -1,0 +1,14 @@
+{{- if .Values.orders.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+spec:
+  selector:
+    app: orders
+  type: {{ .Values.orders.service.type }}
+  ports:
+    - protocol: {{ .Values.orders.service.protocol | default "TCP" }}
+      port: {{ .Values.orders.service.port }}
+      targetPort: {{ .Values.orders.service.targetPort }}
+{{- end }}

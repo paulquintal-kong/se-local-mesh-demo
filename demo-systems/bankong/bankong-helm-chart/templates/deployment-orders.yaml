@@ -1,0 +1,31 @@
+{{- if .Values.orders.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-orders
+  labels:
+    app: orders
+spec:
+  replicas: {{ .Values.orders.replicaCount }}
+  selector:
+    matchLabels:
+      app: orders
+  template:
+    metadata:
+      labels:
+        app: orders
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.orders.image.repository }}:{{ .Values.orders.image.tag }}"
+          imagePullPolicy: {{ .Values.orders.image.pullPolicy }}
+          env:
+            {{- range $key, $val := .Values.orders.env }}
+              - name: {{ $key }}
+                value: {{ $val | quote }}
+            {{- end }}
+          ports:
+            - name: orders
+              containerPort: 3000
+              protocol: TCP
+{{- end }}
