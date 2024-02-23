@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2024-02-23
+
+* Added counter demo-app as second demo option
+* Startup script: embedded Helm installs now all wait so when script finishes everything is ready
+* Auto-fixing zone names (only lowercase allowed)
+* Many small fixes and improvements
+
 ## 2024-02-20
 
 * BanKonG installation now Helm based for more flexibility

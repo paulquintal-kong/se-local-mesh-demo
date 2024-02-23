@@ -1,0 +1,10 @@
+architecture: standalone
+master:
+  kind: Deployment
+  automountServiceAccountToken: true
+  lifecycleHooks:
+    postStart:
+      exec:
+        command: ["/opt/bitnami/redis/bin/redis-cli", "set", "zone", "global-zone"]
+auth:
+  enabled: false

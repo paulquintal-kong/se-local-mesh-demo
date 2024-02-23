@@ -36,8 +36,8 @@ while getopts t:r:c:f:s:o: parameter; do
     t) token=${OPTARG};;
     r) region=${OPTARG};;
     c) cp_name=${OPTARG};;
-    f) first=${OPTARG};;
-    s) second=${OPTARG};;
+    f) first=$(tr [A-Z] [a-z] <<< $OPTARG);;
+    s) second=$(tr [A-Z] [a-z] <<< $OPTARG);;
     o) observability=${OPTARG};;
     *) usage;;
   esac
@@ -136,7 +136,7 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   --create-namespace \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$first,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=7699 \
-  kong-mesh/kong-mesh  >> startup.log
+  kong-mesh/kong-mesh --wait >> startup.log
 
 # exposing the ingress (needed for cross zone routing usinf host.k3d.internal)
 kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
@@ -176,7 +176,7 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   --create-namespace \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$second,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=9699 \
-  kong-mesh/kong-mesh >> startup.log
+  kong-mesh/kong-mesh --wait >> startup.log
 
 # exposing the ingress
 kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
@@ -185,10 +185,10 @@ kubectl config use-context k3d-KongMeshZone1 >> startup.log
 
 #----------  Deploying the demo system
 echo -e "Deploying the demo system"
-./install_demo.sh $first $second >> startup.log
+./install_demo.sh $first $second
 
 #----------  Adding Kong Gateway as ingress
-echo -e "Adding Kong Gateway as ingress"
+echo -e "Adding Kong Gateway as ingress (see Gateway Control plane ${cp_name}-mesh-kic in Konnect)"
 kic_create_response=$(http POST https://$region.api.konghq.com/v2/control-planes name="${cp_name}-mesh-kic" description="Ingress controller for mesh demo $cp_name" cluster_type="CLUSTER_TYPE_K8S_INGRESS_CONTROLLER" Authorization:"Bearer $token")
 kic_cp_id=$(echo $kic_create_response | jq -r '.id')
 kic_control_plane_endpoint=$(echo $kic_create_response | jq -r '.config.control_plane_endpoint')
@@ -211,7 +211,7 @@ echo "{ \"cert\": \"$cluster_crt_no_newlines\" }" | http --quiet POST https://$r
   "Authorization: Bearer $token" \
   'Content-Type: application/json'
 
-echo -e "\n*** Creating secret for hybrid certificates"
+echo -e "\n*** Creating secret for hybrid certificates" >> startup.log
 kubectl create secret tls konnect-client-tls -n kong-ingress-controller \
  --cert=$certificates_folder/tls.crt \
  --key=$certificates_folder/tls.key >> startup.log
@@ -221,10 +221,11 @@ helm install kong-konnect-kic-controller kong/ingress \
  --set controller.ingressController.konnect.runtimeGroupID=$kic_cp_id \
  --set controller.ingressController.konnect.apiHostname=$region.kic.api.konghq.com \
  --set gateway.env.cluster_telemetry_endpoint=$kic_cluster_telemetry_endpoint \
- --set gateway.env.cluster_telemetry_server_name=$kic_cluster_telemetry_server_name >> startup.log
+ --set gateway.env.cluster_telemetry_server_name=$kic_cluster_telemetry_server_name --wait >> startup.log
 # exposing the ingress
 kubectl apply -f kic-proxy-nodeport-service.yaml >> startup.log
-kubectl apply -f kic-ingresses/bankong.yaml -n bankong >> startup.log
+kubectl apply -f kic-ingresses/bankong.yaml >> startup.log
+kubectl apply -f kic-ingresses/counter-app.yaml >> startup.log
 
 #----------  Applying all default policies
 for policy in $(find defaults/policies | grep .yaml); do
@@ -255,10 +256,11 @@ echo -e ""
 echo -e "*********************************************"
 echo -e "Accessing the systems:"
 echo -e "BanKonG:  http://bankong.konnect.zone:7745"
+echo -e "Counter:  http://counter.konnect.zone:7745"
 if [[ "$observability" == "true" ]]; then
   ./setup-components/observability/start.sh
 fi
 echo -e ""
-echo -e "Startup will take some time, you can follow the progress using \"kubectl get deployment frontend -n bankong\""
+#echo -e "Startup will take some time, you can follow the progress using \"kubectl get deployment frontend -n bankong\""
 echo -e "*********************************************"
 echo -e ""
