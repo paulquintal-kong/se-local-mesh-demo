@@ -1,5 +1,6 @@
 type: Mesh
 name: default
+skipCreatingInitialPolicies: ['*']
 mtls:
  enabledBackend: auto-generated-example
  backends:

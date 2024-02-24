@@ -1,0 +1,14 @@
+type: MeshTrafficPermission
+name: kic-to-bankong
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      k8s.kuma.io/namespace: bankong
+  from:
+    - targetRef:
+        kind: MeshService
+        name: kic-ingress_kong-ingress-controller_svc_8000
+      default:
+        action: Allow

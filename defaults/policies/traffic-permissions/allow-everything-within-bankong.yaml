@@ -1,0 +1,15 @@
+type: MeshTrafficPermission
+name: everything-within-bankong
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      k8s.kuma.io/namespace: bankong
+  from:
+    - targetRef:
+        kind: MeshSubset
+        tags:
+          k8s.kuma.io/namespace: bankong
+      default:
+        action: Allow
