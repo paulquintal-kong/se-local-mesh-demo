@@ -4,7 +4,7 @@ mesh: default
 spec:
   targetRef:
     kind: MeshService
-    name: backend-orders_bankong_svc_3000
+    name: orders_bankong_svc_3000
   from:
     - targetRef:
         kind: MeshService
