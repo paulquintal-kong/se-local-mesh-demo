@@ -3,6 +3,7 @@
 ## 2024-02-26
 
 * Finalized and added README.md for the multi-zone-fail-over scene using BanKonG
+* Finalized and added README.md for the observability scene using BanKonG
 
 ## 2024-02-24
 
@@ -12,7 +13,7 @@
 
 * Added counter demo-app as second demo option
 * Startup script: embedded Helm installs now all wait so when script finishes everything is ready
-* Auto-fixing zone names (only lowercase allowed)
+* Auto-fixing zone names (only lowercase allowed) - thanks to Steffen
 * Many small fixes and improvements
 
 ## 2024-02-20
