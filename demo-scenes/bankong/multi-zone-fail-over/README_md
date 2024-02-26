@@ -16,6 +16,6 @@ In this scenario we are going to demonstrate a backend service being available i
 
 # Step 3: Bring back the second instace.
 
-* Execute the script `1-scale-in-transactions-zone1.sh`
+* Execute the script `2-scale-out-transactions-zone1.sh`
 * Show in Mesh Manager in the services section that the transactions backend gets back to two instances (2/2).
 * Show at http://localhost:57914/transactions both instances are again answering the backend calls.

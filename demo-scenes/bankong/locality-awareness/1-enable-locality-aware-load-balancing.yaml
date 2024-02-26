@@ -1,0 +1,16 @@
+type: MeshLoadBalancingStrategy
+name: locality-aware-transctions
+mesh: default
+spec:
+ targetRef:
+   kind: MeshService
+   name: frontend_bankong_svc_8080
+ to:
+ - targetRef:
+     kind: MeshService
+     name: transactions_bankong_svc_3000
+   default:
+     localityAwareness:
+       localZone:
+         affinityTags:
+         - key: kuma.io/zone
