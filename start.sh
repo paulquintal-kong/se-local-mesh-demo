@@ -251,7 +251,10 @@ echo -e "Mesh control plane id: $control_plane_id"
 echo -e "Gateway / KIC control plane id: $kic_cp_id"
 echo -e "Command for full stop:"
 echo -e ""
-echo -e "./stop.sh -t $token -r $region -m $control_plane_id -g $kic_cp_id"
+echo -e "./stop_current_instance.sh"
+echo "#!/bin/bash" > stop_current_instance.sh
+echo "./stop.sh -t $token -r $region -m $control_plane_id -g $kic_cp_id" >> stop_current_instance.sh
+chmod a+x stop_current_instance.sh
 echo -e ""
 echo -e "*********************************************"
 echo -e "Accessing the systems:"

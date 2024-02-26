@@ -51,3 +51,5 @@ http --quiet DELETE https://$region.api.konghq.com/v2/control-planes/$kic_cp_id 
   Authorization:"Bearer $token" \
   Content-Type:application/json \
   accept:application/json
+
+rm stop_current_instance.sh

@@ -4,6 +4,7 @@
 
 * Finalized and added README.md for the multi-zone-fail-over scene using BanKonG
 * Finalized and added README.md for the observability scene using BanKonG
+* start.sh now auto-generates a stop script called stop_current_instance.sh
 
 ## 2024-02-24
 

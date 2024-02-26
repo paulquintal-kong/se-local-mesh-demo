@@ -46,10 +46,8 @@ If you have chosen to also install observability (with the `-o true` option) you
 
 # Stopping
 
-At the end of the start script (see above) it will print also the full stop command in the output - like for example
-
 ```
-./stop.sh -t kpat_YOUR_TOKEN -r eu -m 177f213a-52e5-487e-a34f-5d8b65443xxx -g c88b0002-96c2-44b8-95e1-43df3af4dxxx
+./stop_current_instance.sh
 ```
 
 # Current state
