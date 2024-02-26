@@ -37,6 +37,10 @@ Next to the multi-zone mesh on Zone1 a Kong Gateway is also created (as KIC in K
 * BanKonG: Find at http://bankong.konnect.zone:7745/ a BanKonG demo application running, the transaction page already load-balances between the two zones.
 * Counter App: Find at http://counter.konnect.zone:7745/ the counter/redis demo-app running, the counter is load-balancing between the two zones.
 
+# Demo scenes
+
+There is a huge and growing collection of demo scenes available in the demo-scenes folder. Every scene has a README.md to explain the use case as well as the steps in the demo
+
 # Observability
 
 If you have chosen to also install observability (with the `-o true` option) you will also have a Grafana, Prometheus, Jaeger and Loki running. You can access them at
@@ -52,7 +56,7 @@ If you have chosen to also install observability (with the `-o true` option) you
 
 # Current state
 
-Treat this system as beta - everything is working reliable on Sven's machine, but it is not tested on other machines yet. Also the script is not yet optimized for usability and error checking, but it is working.
+Treat this system as first release candidate - everything is working reliable on Sven's machine, but not tested extensively on other machines yet.
 
 # TODO
 
@@ -60,5 +64,5 @@ Treat this system as beta - everything is working reliable on Sven's machine, bu
 * Add more error checking
 * Add more pre-defined mesh polices
 * Add ability to add more data to the transaction page (right now flag and similar are hardcoded))
-* Add other options for demo system (counter, shop, bookstore)
+* Add other options for demo system (shop, bookstore)
 * Add more pre-defined gateway plugins
