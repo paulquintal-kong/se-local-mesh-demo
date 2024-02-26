@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2024-02-26
+
+* Finalized and added README.md for the multi-zone-fail-over scene using BanKonG
+
+## 2024-02-24
+
+* Finalized and added README.md for the permissions scene using BanKonG
+
 ## 2024-02-23
 
 * Added counter demo-app as second demo option

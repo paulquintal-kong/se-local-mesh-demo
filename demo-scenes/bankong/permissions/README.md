@@ -32,4 +32,4 @@ Execute the command `kumactl apply -f 3-allow-bankong-frontend-to-orders.yaml` t
 
 # Step 5: Reset to open defaults
 
-Execute the script `./99-back-to-initial-setting.sh` to reset the traffic permissions to the initial state. This is done to avoid any issues with the other scenes which might expect the default settings.
+Execute the script `./99-cleam-up.sh` to reset the traffic permissions to the initial state. This is done to avoid any issues with the other scenes which might expect the default settings.
