@@ -69,6 +69,8 @@ if [ -z "$region" ]; then
 fi
 echo -e "Creating control plane $cp_name with zones $first and $second"
 echo -e "Logs are stored in startup.log"
+helm repo add kong-mesh https://kong.github.io/kong-mesh-charts
+helm repo update
 
 echo -e ""
 #----------  fixes issues with AMD images being used on ARM machines -  echo "Node selector settings: $node_selector_full_string"
@@ -219,7 +221,7 @@ kubectl create secret tls konnect-client-tls -n kong-ingress-controller \
 helm install kong-konnect-kic-controller kong/ingress \
  -f ./helm-kic-values.yaml \
  -n kong-ingress-controller \
- --set controller.ingressController.konnect.runtimeGroupID=$kic_cp_id \
+ --set controller.ingressController.konnect.controlPlaneID=$kic_cp_id \
  --set controller.ingressController.konnect.apiHostname=$region.kic.api.konghq.com \
  --set gateway.env.cluster_telemetry_endpoint=$kic_cluster_telemetry_endpoint \
  --set gateway.env.cluster_telemetry_server_name=$kic_cluster_telemetry_server_name --wait >> startup.log
