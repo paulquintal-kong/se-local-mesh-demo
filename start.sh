@@ -179,7 +179,6 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$second,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=9699 \
   kong-mesh/kong-mesh --wait >> startup.log
-kumactl delete traffic-permission allow-all-default >> startup.log
 
 # exposing the ingress
 kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
