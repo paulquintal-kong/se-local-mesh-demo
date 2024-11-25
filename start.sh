@@ -101,7 +101,7 @@ if [ -z "$control_plane_id" ]; then
   echo "Control plane creation failed"
   exit 1
 fi
-kumactl config control-planes add --address "https://$region.api.konghq.com/v0/mesh/control-planes/$control_plane_id/api" \
+kumactl config control-planes add --address "https://$region.api.konghq.com/v1/mesh/control-planes/$control_plane_id/api" \
   --name "$cp_name" \
   --headers "authorization=Bearer $token" \
   --overwrite
