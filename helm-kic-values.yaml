@@ -1,7 +1,7 @@
 controller:
   ingressController:
     image:
-      tag: "3.0"
+      tag: "3.3.1"
     env:
       feature_gates: "FillIDs=true"
     konnect:
@@ -15,7 +15,7 @@ controller:
 gateway:
   image:
     repository: kong/kong-gateway
-    tag: "3.5"
+    tag: "3.8"
   env:
     konnect_mode: "on"
     vitals: "off"
