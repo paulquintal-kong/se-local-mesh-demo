@@ -4,7 +4,7 @@ In this scene we will show observibility with analytics, logging and tracing
 
 # Step 1: Generating some traffic
 
-Navigate to http://localhost:57914/transactions and http://localhost:57914/orders and generate some traffic.
+Navigate to http://bankong.konnect.zone:7745/transactions and http://bankong.konnect.zone:7745s/orders and generate some traffic.
 Ideally this demo scene is shown after some of the other scenes so traffic has been generated already anyway.
 
 # Step 2: Analytics
