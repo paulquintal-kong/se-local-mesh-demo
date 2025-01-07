@@ -3,8 +3,9 @@ mesh: default
 name: enforce-group-on-orders
 spec:
   targetRef:
-    kind: MeshService
-    name: orders_bankong_svc_3000
+    kind: MeshSubset
+    tags:
+      kuma.io/service: orders_bankong_svc_3000
   default:
     agentConfig:
       inlineString: |
