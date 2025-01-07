@@ -90,7 +90,7 @@ node_selector_full_string="--cni-node-selector $node_selector --control-plane-no
 echo -e "Setting up global control plane in Konnect"
 
 echo -e "Creating control plane $cp_name"
-control_plane_id=$(http POST https://$region.api.konghq.com/v1/mesh/control-planes \
+control_plane_id=$(http POST https://$region.api.konghq.com/v0/mesh/control-planes \
   Authorization:"Bearer $token" \
   Content-Type:application/json \
   accept:application/json \
@@ -101,7 +101,7 @@ if [ -z "$control_plane_id" ]; then
   echo "Control plane creation failed"
   exit 1
 fi
-kumactl config control-planes add --address "https://$region.api.konghq.com/v1/mesh/control-planes/$control_plane_id/api" \
+kumactl config control-planes add --address "https://$region.api.konghq.com/v0/mesh/control-planes/$control_plane_id/api" \
   --name "$cp_name" \
   --headers "authorization=Bearer $token" \
   --overwrite
