@@ -18,28 +18,40 @@ spec:
       - ignoreDecision: false
         rego:
           inlineString: |
-            package envoy.authz
-
-            import input.attributes.request.http as http_request
-
-            default allow = false
-
-            token = {"payload": payload} {
-                [_, encoded] := split(http_request.headers.authorization, " ")
-                [_, payload, _] := io.jwt.decode(encoded)
-            }
-
-            allow {
+            package envoy.http.jwt
+            
+            import rego.v1
+            
+            default allow := false
+            
+            allow if {
+                bearer_token
                 is_token_valid
-                is_claim_present
+                is_email_verified
+                is_in_group
             }
-
-            is_token_valid {
+            
+            is_in_group if {
+                claims.groups[_] = "orders"
+            }
+            
+            is_token_valid if {
                 now := time.now_ns() / 1000000000
-                now < token.payload.exp
+                now < claims.exp
             }
-
-            is_claim_present {
-                group := "orders"
-                group == token.payload.groups[_]
+            
+            is_email_verified if {
+                claims.email_verified = true
             }
+            
+            claims := payload if {
+            	[_, payload, _] := io.jwt.decode(bearer_token)
+            
+            }
+            
+            bearer_token := t if {
+            	v := input.attributes.request.http.headers.authorization
+            	startswith(v, "Bearer ")
+            	t := substring(v, count("Bearer "), -1)
+            }
+            
