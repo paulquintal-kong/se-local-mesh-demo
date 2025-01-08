@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "Deleting the OPE policy "
+echo "Deleting the OPA policy "
 kumactl delete meshopa enforce-group-on-orders > /dev/null 2>&1
 echo "Removing OIDC plugin from ingress"
 kubectl apply -f ../../../kic-ingresses/bankong.yaml
