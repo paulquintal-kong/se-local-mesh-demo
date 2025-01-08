@@ -3,11 +3,13 @@ name: bankong-frontend-to-orders
 mesh: default
 spec:
   targetRef:
-    kind: MeshService
-    name: orders_bankong_svc_3000
+    kind: MeshSubset
+    tags:
+      kuma.io/service: orders_bankong_svc_3000    
   from:
     - targetRef:
-        kind: MeshService
-        name: frontend_bankong_svc_8080
+        kind: MeshSubset
+        tags:
+          kuma.io/service: frontend_bankong_svc_8080
       default:
         action: Allow

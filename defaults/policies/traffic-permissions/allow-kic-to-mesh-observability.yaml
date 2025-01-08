@@ -8,7 +8,8 @@ spec:
       k8s.kuma.io/namespace: mesh-observability
   from:
     - targetRef:
-        kind: MeshService
-        name: kic-ingress_kong-ingress-controller_svc_8000
+        kind: MeshSubset
+        tags:
+          kuma.io/service: kic-ingress_kong-ingress-controller_svc_8000
       default:
         action: Allow
