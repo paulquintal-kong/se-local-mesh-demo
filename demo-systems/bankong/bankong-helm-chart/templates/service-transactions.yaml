@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: transactions
+  annotations:
+    {{ .Values.transactions.service.port }}.service.kuma.io/protocol: http
 spec:
   selector:
     app: transactions
