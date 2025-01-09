@@ -1,0 +1,15 @@
+type: MeshTrafficPermission
+name: kic-to-counter-app
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      kuma.io/service: counter-app_counter-app_svc_5000
+  from:
+    - targetRef:
+        kind: MeshSubset
+        tags:
+          kuma.io/service: kic-ingress_kong-ingress-controller_svc_8000
+      default:
+        action: Allow

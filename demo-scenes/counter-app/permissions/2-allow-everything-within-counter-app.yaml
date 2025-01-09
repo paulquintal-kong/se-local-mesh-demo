@@ -1,0 +1,15 @@
+type: MeshTrafficPermission
+name: everything-within-counter-app
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      k8s.kuma.io/namespace: counter-app
+  from:
+    - targetRef:
+        kind: MeshSubset
+        tags:
+          k8s.kuma.io/namespace: counter-app
+      default:
+        action: Allow
