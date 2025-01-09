@@ -1,0 +1,17 @@
+type: MeshLoadBalancingStrategy
+name: locality-aware-redis
+mesh: default
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      kuma.io/service: counter-app_counter-app_svc_5000
+  to:
+    - targetRef:
+        kind: MeshService
+        name: redis-master_counter-app_svc_6379
+      default:
+        localityAwareness:
+          localZone:
+            affinityTags:
+              - key: kuma.io/zone
