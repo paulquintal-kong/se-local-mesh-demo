@@ -11,17 +11,6 @@ In this scenario we are going to demonstrate that the mesh is able to dynamicall
 * Enable the locality awareness using `kumactl apply -f 1-enable-locality-aware-load-balancing`
 * Show at http://bankong.konnect.zone:7745/transactions that only the first zone is being used
 
-* Step 3: (optional) Show fail-over
-
-This step has some overlap to "multi-zone-fail-over" so depending on your demo flow you can skip this step
-
-* Execute the script `2-scale-in-transactions-zone1.sh` which scale in the transactions backend in zone 1 to zero simulating an outage.
-* If you are quick enough you can show in Mesh Manager in the services section that the transactions backend first becomes partially available (1/2) before it falls back to only one instance.
-* Show at http://bankong.konnect.zone:7745/transactions that the page still works (auto-refresh still in place) but now zone 2 is answering the backend calls.
-* Execute the script `3-scale-out-transactions-zone1.sh`
-* Show in Mesh Manager in the services section that the transactions backend gets back to two instances (2/2).
-* Show at http://bankong.konnect.zone:7745/transactions the local instance is now again answering the backend calls.
-
-Step 4: Clean-up
+# Step 3: Clean-up
 
 Execute `./99-clean-up.sh` to remove the locality awareness

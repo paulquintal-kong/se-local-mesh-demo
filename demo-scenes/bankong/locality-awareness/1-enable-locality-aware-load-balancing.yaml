@@ -8,9 +8,8 @@ spec:
       kuma.io/service: frontend_bankong_svc_8080
   to:
     - targetRef:
-        kind: MeshSubset
-        tags:
-          kuma.io/service: transactions_bankong_svc_3000
+        kind: MeshService
+        name: transactions_bankong_svc_3000
       default:
         localityAwareness:
           localZone:
