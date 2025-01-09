@@ -2,6 +2,16 @@
 
 In this scenario we are going to demonstrate how we have a zero trust mesh in place and how to step b step enable for the BanKonG demo application.
 
+```mermaid
+  flowchart TD
+    C[Customer] --> K[Kong Ingress Controller]
+    subgraph Mesh
+    K -->|Ingress bankong.konnect.zone:7745| F(Frontend)
+    F -->|/transactions| T(Transactions Backend)
+    F -->|/orders| O(Orders Backend)
+    end
+```
+
 # Step 1: Remove all traffic permissions for BanKong
 
 The setup script has already created a traffic permissions for the BanKonG demo application. We are going to remove them now to start from scratch.
