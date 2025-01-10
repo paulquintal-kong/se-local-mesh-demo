@@ -5,14 +5,14 @@ This system spins up two K8s clusters (k3d) and creates a multi-zone mesh betwee
 # Prerequisites
 
 * Docker needs to have >= 6GB of memory allocated to it
-* k3d needs to be installed (tested with 5.6)
+* k3d needs to be installed (tested with >=5.6)
 * httpie
 * jq
 * Helm
 * kubectl
 * kumactl (the one for Kong Mesh, not the one for Kuma!) - latest release
 * An own Konnect organization with availability for creating a mesh and a gateway control plane (e. g. think about the default number of CP limit)
- * admin token for the organization
+* admin token for the organization
 
 # Start
 
@@ -39,7 +39,7 @@ Next to the multi-zone mesh on Zone1 a Kong Gateway is also created (as KIC in K
 
 # Demo scenes
 
-There is a huge and growing collection of demo scenes available in the demo-scenes folder. Every scene has a README.md to explain the use case as well as the steps in the demo
+There is a and growing collection of demo scenes available in the demo-scenes folder. Every scene has a README.md to explain the use case as well as the steps in the demo
 
 # Observability
 
@@ -58,11 +58,10 @@ If you have chosen to also install observability (with the `-o true` option) you
 
 Treat this system as first release candidate - everything is working reliable on Sven's machine, but not tested extensively on other machines yet.
 
-# TODO
+# Ideas for future
 
-* Add more documentation
-* Add more error checking
 * Add more pre-defined mesh polices
-* Add ability to add more data to the transaction page (right now flag and similar are hardcoded))
-* Add other options for demo system (shop, bookstore)
+* Add ability to add more customization to the transaction page (right now flag and similar are hardcoded in the YAML)
+* Add other options for demo systems (shop, bookstore)
 * Add more pre-defined gateway plugins
+* Documentation at the developer portal located at https://developer.bankong.cloud/
