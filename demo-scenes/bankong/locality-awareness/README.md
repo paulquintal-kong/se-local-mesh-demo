@@ -8,7 +8,7 @@ In this scenario we are going to demonstrate that the mesh is able to dynamicall
 
 # Step 2: Apply locality aware load balancer
 
-* Enable the locality awareness using `kumactl apply -f 1-enable-locality-aware-load-balancing`
+* Enable the locality awareness using `kumactl apply -f 1-enable-locality-aware-load-balancing.yaml`
 * Show at http://bankong.konnect.zone:7745/transactions that only the first zone is being used
 
 # Step 3: Clean-up

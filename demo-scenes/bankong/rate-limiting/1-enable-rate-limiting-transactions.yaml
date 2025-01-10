@@ -1,0 +1,24 @@
+type: MeshRateLimit
+mesh: default
+name: rate-limit-transactions
+spec:
+  targetRef:
+    proxyTypes: ["Sidecar"]
+    kind: MeshSubset
+    tags:
+      kuma.io/service: transactions_bankong_svc_3000
+  from:
+  - targetRef:
+      kind: Mesh
+    default:
+      local:
+        http:
+          requestRate:
+            num: 5
+            interval: 60s
+          onRateLimit:
+            status: 423
+            headers:
+              set:
+              - name: x-kuma-rate-limited
+                value: 'true'
