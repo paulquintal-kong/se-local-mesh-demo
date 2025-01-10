@@ -1,11 +1,11 @@
 type: MeshOPA
 mesh: default
-name: enforce-group-on-orders
+name: enforce-group-on-counter-app
 spec:
   targetRef:
     kind: MeshSubset
     tags:
-      kuma.io/service: orders_bankong_svc_3000
+      kuma.io/service: counter-app_counter-app_svc_5000
   default:
     agentConfig:
       inlineString: |
@@ -32,7 +32,7 @@ spec:
             }
             
             is_in_group if {
-                claims.groups[_] = "orders"
+                claims.groups[_] = "counter-users"
             }
             
             is_token_valid if {
