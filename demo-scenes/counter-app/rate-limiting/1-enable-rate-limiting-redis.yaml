@@ -1,0 +1,18 @@
+type: MeshRateLimit
+name: rate-limit-redis
+mesh: default
+spec:
+  targetRef:
+    proxyTypes: ["Sidecar"]
+    kind: MeshSubset
+    tags:
+      kuma.io/service: redis-master_counter-app_svc_6379
+  from:
+  - targetRef:
+      kind: Mesh
+    default:
+      local:
+        tcp:
+          connectionRate:
+            num: 20
+            interval: 60s
