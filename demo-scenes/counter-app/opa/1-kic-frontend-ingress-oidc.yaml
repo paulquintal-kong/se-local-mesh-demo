@@ -1,0 +1,47 @@
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: counter-app-oidc-sso
+  namespace: counter-app
+config:
+  issuer: https://sso.apim.eu:8443/auth/realms/BanKonG/.well-known/openid-configuration
+  client_id:
+  - MeshDemo
+  client_secret:
+  - SjmZvWF9nn6GICabrawO5HodomjSignF
+  consumer_claim:
+  - email
+  consumer_optional: true
+  logout_query_arg: "logout"
+  logout_methods:
+  - GET
+  - POST
+  redirect_uri:
+  - http://counter.konnect.zone:7745/
+  logout_uri_suffix: /logout
+  logout_revoke: true
+  logout_redirect_uri:
+  - http://counter.konnect.zone:7745/
+  downstream_access_token_header: x-token
+plugin: openid-connect
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: counter-app-frontend
+  namespace: counter-app
+  annotations:
+    konghq.com/plugins: counter-app-oidc-sso
+spec:
+  ingressClassName: kong
+  rules:
+    - host: "counter.konnect.zone"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: counter-app
+                port:
+                  number: 5000

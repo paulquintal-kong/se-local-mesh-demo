@@ -1,0 +1,57 @@
+type: MeshOPA
+mesh: default
+name: enforce-group-on-orders
+spec:
+  targetRef:
+    kind: MeshSubset
+    tags:
+      kuma.io/service: orders_bankong_svc_3000
+  default:
+    agentConfig:
+      inlineString: |
+        decision_logs:
+          console: true
+    authConfig:
+      statusOnError: 401
+      onAgentFailure: Deny
+    appendPolicies:
+      - ignoreDecision: false
+        rego:
+          inlineString: |
+            package envoy.http.jwt
+            
+            import rego.v1
+            
+            default allow := false
+            
+            allow if {
+                bearer_token
+                is_token_valid
+                is_email_verified
+                is_in_group
+            }
+            
+            is_in_group if {
+                claims.groups[_] = "orders"
+            }
+            
+            is_token_valid if {
+                now := time.now_ns() / 1000000000
+                now < claims.exp
+            }
+            
+            is_email_verified if {
+                claims.email_verified = true
+            }
+            
+            claims := payload if {
+            	[_, payload, _] := io.jwt.decode(bearer_token)
+            
+            }
+            
+            bearer_token := t if {
+            	v := input.attributes.request.http.headers.authorization
+            	startswith(v, "Bearer ")
+            	t := substring(v, count("Bearer "), -1)
+            }
+            
