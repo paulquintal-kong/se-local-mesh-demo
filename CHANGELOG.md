@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2025-01-10
+
+Major overhaul, everything adopted to current 2.9 releases, added more demo scenes, added demo-scenes also for counter-app
+
+* Update everything to 2.9
+* Moved all demo policies to Mesh*-Policies and the new matching logic
+* Re-worked the OPA demo
+* Duplicated and documentated all demo scenes also for the counter-app 
+
 ## 2024-02-26
 
 * Finalized and added README.md for the multi-zone-fail-over scene using BanKonG

@@ -54,10 +54,6 @@ If you have chosen to also install observability (with the `-o true` option) you
 ./stop_current_instance.sh
 ```
 
-# Current state
-
-Treat this system as first release candidate - everything is working reliable on Sven's machine, but not tested extensively on other machines yet.
-
 # Ideas for future
 
 * Add more pre-defined mesh polices
