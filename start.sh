@@ -90,12 +90,25 @@ node_selector_full_string="--cni-node-selector $node_selector --control-plane-no
 echo -e "Setting up global control plane in Konnect"
 
 echo -e "Creating control plane $cp_name"
-control_plane_id=$(http POST https://$region.api.konghq.com/v0/mesh/control-planes \
+# 1. First, add error checking for the HTTP request:
+response=$(http POST https://$region.api.konghq.com/v0/mesh/control-planes \
   Authorization:"Bearer $token" \
   Content-Type:application/json \
   accept:application/json \
   name="$cp_name" \
-  description="Control plane for local demo system" | jq -r '.id')
+  description="Control plane for local demo system")
+
+# 2. Check the HTTP response status and content
+echo "Response: $response"
+
+# 3. Check for 401 status
+if echo "$response" | grep -q '"status":401'; then
+    echo "Error: Unauthenticated - Please check your authentication token"
+    exit 1
+fi
+
+# 3. Then extract the ID
+control_plane_id=$(echo "$response" | jq -r '.id')
 
 if [ -z "$control_plane_id" ]; then
   echo "Control plane creation failed"
