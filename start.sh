@@ -70,6 +70,7 @@ fi
 echo -e "Creating control plane $cp_name with zones $first and $second"
 echo -e "Logs are stored in startup.log"
 helm repo add kong-mesh https://kong.github.io/kong-mesh-charts
+helm repo add kong https://charts.konghq.com
 helm repo update
 
 echo -e ""
