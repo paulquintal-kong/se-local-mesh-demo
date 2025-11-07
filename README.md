@@ -37,6 +37,12 @@ Next to the multi-zone mesh on Zone1 a Kong Gateway is also created (as KIC in K
 * BanKonG: Find at http://bankong.konnect.zone:7745/ a BanKonG demo application running, the transaction page already load-balances between the two zones.
 * Counter App: Find at http://counter.konnect.zone:7745/ the counter/redis demo-app running, the counter is load-balancing between the two zones.
 
+⚠️ On some systems I have seen those hostnames not being resolvable by DNS (even so Route53 is configured to serve them). In this case please add the following line into you `/etc/hosts` file:
+
+```
+127.0.0.1 bankong.konnect.zone counter.konnect.zone grafana.konnect.zone jaeger.konnect.zone
+```
+
 # Demo scenes
 
 There is a and growing collection of demo scenes available in the demo-scenes folder. Every scene has a README.md to explain the use case as well as the steps in the demo
@@ -47,6 +53,12 @@ If you have chosen to also install observability (with the `-o true` option) you
 
 * Grafana:  http://grafana.konnect.zone:7745 (admin/admin)
 * Jaeger:   http://jaeger.konnect.zone:7745
+
+⚠️ On some systems I have seen those hostnames not being resolvable by DNS (even so Route53 is configured to serve them). In this case please add the following line into you `/etc/hosts` file:
+
+```
+127.0.0.1 bankong.konnect.zone counter.konnect.zone grafana.konnect.zone jaeger.konnect.zone
+```
 
 # Stopping
 

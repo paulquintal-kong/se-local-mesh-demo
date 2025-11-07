@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2025-11-07
+
+Added hint on README on possible DNS issues
+
 ## 2025-01-10
 
 Major overhaul, everything adopted to current 2.9 releases, added more demo scenes, added demo-scenes also for counter-app
