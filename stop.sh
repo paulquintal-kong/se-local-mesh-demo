@@ -46,10 +46,14 @@ http --quiet DELETE https://$region.api.konghq.com/v0/mesh/control-planes/$mesh_
   Content-Type:application/json \
   accept:application/json
 
-echo -e "*** Deleting KIC control plane $kic_cp_id ***"
-http --quiet DELETE https://$region.api.konghq.com/v2/control-planes/$kic_cp_id \
-  Authorization:"Bearer $token" \
-  Content-Type:application/json \
-  accept:application/json
+if [ "$kic_cp_id" != "null" ] && [ ! -z "$kic_cp_id" ]; then
+  echo -e "*** Deleting KIC control plane $kic_cp_id ***"
+  http --quiet DELETE https://$region.api.konghq.com/v2/control-planes/$kic_cp_id \
+    Authorization:"Bearer $token" \
+    Content-Type:application/json \
+    accept:application/json
+else
+  echo "No KIC control plane to delete"
+fi
 
-rm stop_current_instance.sh
+rm -f stop_current_instance.sh

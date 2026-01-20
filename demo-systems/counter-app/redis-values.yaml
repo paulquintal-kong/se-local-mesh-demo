@@ -2,9 +2,17 @@ architecture: standalone
 master:
   kind: Deployment
   automountServiceAccountToken: true
+  # Disable headless service - not needed for Deployment architecture
+  # It causes duplicate inbound listeners in Kong Mesh since both
+  # redis-headless and redis-master select the same pod on port 6379
+  service:
+    headless:
+      enabled: false
+  podAnnotations:
+    # Backup annotation in case headless service isn't disabled
+    kuma.io/ignore-service: "redis-headless"
+  # Completely disable lifecycle hooks - causes PostStartHookError with mesh sidecar
   lifecycleHooks:
-    postStart:
-      exec:
-        command: ["/opt/bitnami/redis/bin/redis-cli", "set", "zone", "global-zone"]
+    postStart: null
 auth:
   enabled: false

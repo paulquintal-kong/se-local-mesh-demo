@@ -57,6 +57,21 @@ fi
 
 echo "" > startup.log
 
+#---------- Validate required dependencies
+echo -e "Validating dependencies..."
+missing_deps=()
+for cmd in kubectl k3d helm http jq kumactl; do
+  if ! command -v $cmd &> /dev/null; then
+    missing_deps+=($cmd)
+  fi
+done
+
+if [ ${#missing_deps[@]} -gt 0 ]; then
+  echo "Error: Missing required dependencies: ${missing_deps[*]}"
+  echo "Please install: ${missing_deps[*]}"
+  exit 1
+fi
+
 if [ -z "$token" ]; then
   echo "Token is missing"
   usage
@@ -67,11 +82,24 @@ if [ -z "$region" ]; then
   usage
   exit 1
 fi
+
+#---------- Check for Colima and start if needed
+if command -v colima &> /dev/null; then
+  echo -e "Checking Colima status..."
+  if ! colima status &> /dev/null; then
+    echo -e "Starting Colima with 10 CPUs and 20GB memory..."
+    colima start --cpu 10 --memory 20
+  else
+    echo -e "Colima is already running"
+  fi
+fi
+
 echo -e "Creating control plane $cp_name with zones $first and $second"
 echo -e "Logs are stored in startup.log"
-helm repo add kong-mesh https://kong.github.io/kong-mesh-charts
-helm repo add kong https://charts.konghq.com
-helm repo update
+
+# Add helm repos if not already present
+helm repo list | grep -q kong-mesh || helm repo add kong-mesh https://kong.github.io/kong-mesh-charts
+helm repo list | grep -q "kong" || helm repo add kong https://charts.konghq.com
 
 echo -e ""
 #----------  fixes issues with AMD images being used on ARM machines -  echo "Node selector settings: $node_selector_full_string"
@@ -80,12 +108,12 @@ node_selector='[]'
 
 if [[ $(uname -m) == 'arm64' ]]; then
   echo "Using ARM64 images" >> startup.log
-  node_selector='kubernetes.io/arch=arm64'
+  node_selector='arm64'
 else
   echo "Using AMD64 images" >> startup.log
-  node_selector='kubernetes.io/arch=amd64'
+  node_selector='amd64'
 fi
-node_selector_full_string="--cni-node-selector $node_selector --control-plane-node-selector $node_selector --egress-node-selector $node_selector --hooks-node-selector $node_selector --ingress-node-selector $node_selector"
+node_selector_full_string="--cni-node-selector kubernetes.io/arch=$node_selector --control-plane-node-selector kubernetes.io/arch=$node_selector --egress-node-selector kubernetes.io/arch=$node_selector --hooks-node-selector kubernetes.io/arch=$node_selector --ingress-node-selector kubernetes.io/arch=$node_selector"
 
 #----------    Global control plane in Konnect
 echo -e "Setting up global control plane in Konnect"
@@ -99,16 +127,13 @@ response=$(http POST https://$region.api.konghq.com/v0/mesh/control-planes \
   name="$cp_name" \
   description="Control plane for local demo system")
 
-# 2. Check the HTTP response status and content
-echo "Response: $response"
-
-# 3. Check for 401 status
+# Check for 401 status
 if echo "$response" | grep -q '"status":401'; then
     echo "Error: Unauthenticated - Please check your authentication token"
     exit 1
 fi
 
-# 3. Then extract the ID
+# Extract the control plane ID
 control_plane_id=$(echo "$response" | jq -r '.id')
 
 if [ -z "$control_plane_id" ]; then
@@ -135,7 +160,12 @@ if [ -z "$control_plane_token_zone_1" ]; then
   exit 1
 fi
 
-k3d cluster create KongMeshZone1 -i rancher/k3s:v1.27.4-k3s1 --k3s-arg '--disable=traefik@server:0' -p '7681:31681@agent:0' -p '7699:31200@agent:0' -p '7745:31800@agent:0' --agents 1  >> startup.log
+k3d cluster create KongMeshZone1 -i rancher/k3s:v1.27.4-k3s1 \
+  --k3s-arg '--disable=traefik@server:0' \
+  --k3s-arg '--kubelet-arg=max-open-files=65536@server:*' \
+  --k3s-arg '--kubelet-arg=max-open-files=65536@agent:*' \
+  -p '7681:31681@agent:0' -p '7699:31200@agent:0' -p '7745:31800@agent:0' \
+  --agents 1 >> startup.log
 kubectl apply -f demo_workspaces.yaml >> startup.log
 echo "
   apiVersion: v1
@@ -152,14 +182,18 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   --create-namespace \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$first,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=7699 \
+  --set kuma.cni.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.controlPlane.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.egress.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.hooks.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.ingress.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --timeout 10m \
   kong-mesh/kong-mesh --wait >> startup.log
 
-# exposing the ingress (needed for cross zone routing usinf host.k3d.internal)
-kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
+# exposing the ingress (needed for cross zone routing using host.k3d.internal)
+# delete the LoadBalancer service to avoid conflict with NodePort service
+kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log 2>&1
 kubectl apply -f zone-control-plane-nodeport-services.yaml >> startup.log
-
-### ----------------------------------------------------------------------------
-
 
 #----------  Zone 2 instance
 echo -e "Starting second zone cluster: $second"
@@ -173,7 +207,12 @@ if [ -z "$control_plane_token_zone_2" ]; then
   echo "Control plane token creation failed"
   exit 1
 fi
-k3d cluster create KongMeshZone2 -i rancher/k3s:v1.27.4-k3s1 --k3s-arg '--disable=traefik@server:0' -p '9681:31681@agent:0' -p '9699:31200@agent:0' --agents 1  >> startup.log
+k3d cluster create KongMeshZone2 -i rancher/k3s:v1.27.4-k3s1 \
+  --k3s-arg '--disable=traefik@server:0' \
+  --k3s-arg '--kubelet-arg=max-open-files=65536@server:*' \
+  --k3s-arg '--kubelet-arg=max-open-files=65536@agent:*' \
+  -p '9681:31681@agent:0' -p '9699:31200@agent:0' \
+  --agents 1 >> startup.log
 
 kubectl apply -f demo_workspaces.yaml >> startup.log
 
@@ -192,10 +231,17 @@ helm upgrade -f ./helm-mesh-zone-values.yaml --install \
   --create-namespace \
   -n kong-mesh-system kong-mesh \
   --set kuma.controlPlane.konnect.cpId=$control_plane_id,kuma.controlPlane.zone=$second,kuma.controlPlane.kdsGlobalAddress=grpcs://$region.mesh.sync.konghq.com:443,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-address"=host.k3d.internal,kuma.ingress.podAnnotations."kuma\.io\/ingress-public-port"=9699 \
+  --set kuma.cni.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.controlPlane.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.egress.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.hooks.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --set kuma.ingress.nodeSelector."kubernetes\.io/arch"=$node_selector \
+  --timeout 10m \
   kong-mesh/kong-mesh --wait >> startup.log
 
 # exposing the ingress
-kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log
+# delete the LoadBalancer service to avoid conflict with NodePort service
+kubectl delete service kong-mesh-ingress -n kong-mesh-system >> startup.log 2>&1
 kubectl apply -f zone-control-plane-nodeport-services.yaml >> startup.log
 kubectl config use-context k3d-KongMeshZone1 >> startup.log
 
@@ -243,8 +289,8 @@ kubectl apply -f kic-proxy-nodeport-service.yaml >> startup.log
 kubectl apply -f kic-ingresses/bankong.yaml >> startup.log
 kubectl apply -f kic-ingresses/counter-app.yaml >> startup.log
 
-#----------  Applying all default policies
-for policy in $(find defaults/policies | grep .yaml); do
+#----------  Applying default traffic permissions policies
+for policy in $(find defaults/policies/traffic-permissions -name '*.yaml'); do
   kumactl apply -f $policy >> startup.log
 done
 #----------  Show the results
@@ -276,10 +322,11 @@ echo -e "*********************************************"
 echo -e "Accessing the systems:"
 echo -e "BanKonG:  http://bankong.konnect.zone:7745"
 echo -e "Counter:  http://counter.konnect.zone:7745"
-if [[ "$observability" == "true" ]]; then
-  ./setup-components/observability/start.sh
-fi
 echo -e ""
-#echo -e "Startup will take some time, you can follow the progress using \"kubectl get deployment frontend -n bankong\""
 echo -e "*********************************************"
 echo -e ""
+
+if [[ "$observability" == "true" ]]; then
+  echo -e "Setting up observability components..."
+  ./setup-components/observability/start.sh
+fi
